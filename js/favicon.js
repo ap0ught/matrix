@@ -12,7 +12,7 @@
  * Each array contains Unicode characters that correspond to that font's glyph set.
  * These are used to pick a random glyph when generating the favicon.
  */
-const FONT_CHARS = {
+export const FONT_CHARS = {
 	// Classic Matrix Code — katakana and symbols from the iconic green rain
 	matrixcode: [...'モエヤキオカケサスzヨタワネヌナヒホアウセミラリツテニハソコシマムメ7z¦:"▪—<>|+*꞊╌'],
 

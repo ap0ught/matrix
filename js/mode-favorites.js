@@ -51,3 +51,31 @@ export function toggleFavoriteVersion(version, validModes) {
 	saveFavoriteVersions(next);
 	return next;
 }
+
+const CLOCK_STORAGE_KEY = "matrix.pwa.dateTimeOverlay";
+
+/**
+ * The saved date/time drop preference: "on", "off", or null when the user has never touched the
+ * toggle. Null means "auto", which is what a first-time visitor gets — the clock appears on the
+ * phone layout in fullscreen and stays out of the way everywhere else.
+ * @returns {"on"|"off"|null}
+ */
+export function loadClockSetting() {
+	try {
+		const raw = localStorage.getItem(CLOCK_STORAGE_KEY);
+		return raw === "on" || raw === "off" ? raw : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * @param {"on"|"off"} value
+ */
+export function saveClockSetting(value) {
+	try {
+		localStorage.setItem(CLOCK_STORAGE_KEY, value);
+	} catch {
+		// Private mode or a full quota; the toggle still works for this session.
+	}
+}

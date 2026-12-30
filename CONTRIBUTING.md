@@ -327,6 +327,7 @@ Contributors are recognized in:
 - [DEV_README.md](DEV_README.md) - Developer guide and architecture
 - [CLI_INTEGRATION.md](CLI_INTEGRATION.md) - CodeMachine-CLI integration guide
 - [CLI_SETUP.md](CLI_SETUP.md) - CLI installation and usage
+- [HANDOVER.md](HANDOVER.md) - Session handover for work in progress (currently `feat/matrix-clock`)
 
 ### External Resources
 

@@ -1,5 +1,5 @@
 import makeConfig, { getAvailableModes } from "./config.js";
-import { loadFavoriteVersions } from "./mode-favorites.js";
+import { loadClockSetting, loadFavoriteVersions } from "./mode-favorites.js";
 import SpotifyIntegration from "./spotify.js";
 import SpotifyUI from "./spotify-ui.js";
 import ModeManager from "./mode-manager.js";
@@ -241,7 +241,12 @@ let dateTimeOverlay = null;
  */
 function startDateTimeOverlay(config) {
 	if (dateTimeOverlay) return;
-	dateTimeOverlay = DateTimeOverlay.createIfEnabled(config);
+	dateTimeOverlay = DateTimeOverlay.create(config);
+	// The menu's toggle tracks what is actually on screen, not the setting, so that "auto" reads as
+	// on for a phone in fullscreen and off on a desktop instead of always claiming to be on.
+	dateTimeOverlay.onVisibilityChange = (visible) => modeDisplay?.syncClockToggle(visible);
+	// evaluateVisibility has already run inside create(); ask for the current state directly.
+	modeDisplay?.syncClockToggle(dateTimeOverlay.lastVisible === true);
 }
 
 const supportsWebGPU = async () => {
@@ -426,6 +431,20 @@ function setupModeManagementEvents(config) {
 		} else {
 			modeManager.stop();
 		}
+	});
+
+	// The menu's date/time drop toggle. "on" forces the clock on anywhere, which is how it becomes
+	// available on a desktop; "off" forces it off. Leaving it alone leaves the config on "auto",
+	// which is on for a phone in fullscreen and off everywhere else.
+	modeDisplay.on("toggleDateTimeOverlay", (value) => {
+		const setting = value === "on" ? true : value === "off" ? false : "auto";
+		config.dateTimeOverlay = setting;
+		dateTimeOverlay?.setSetting(setting);
+
+		const urlParams = new URLSearchParams(window.location.search);
+		if (setting === "auto") urlParams.delete("dateTimeOverlay");
+		else urlParams.set("dateTimeOverlay", value);
+		history.replaceState({}, "", "?" + urlParams.toString());
 	});
 
 	modeDisplay.on("versionChange", (version) => {
@@ -688,7 +707,13 @@ async function startMatrix(matrixRenderer, canvas, config) {
 	// (webgl/main.js and webgpu/main.js) to avoid duplicate event listeners
 	await matrixRenderer.default(canvas, config);
 
-	// The date/time drop rides above whichever renderer started; no-op unless enabled.
+	// The date/time drop rides above whichever renderer started. A stored preference from the menu
+	// makes the toggle survive a reload, but the URL wins over it: an explicit ?dateTimeOverlay=
+	// is a stronger signal than a remembered choice, and it is what makes the behaviour scriptable.
+	if (!new URLSearchParams(window.location.search).has("dateTimeOverlay")) {
+		const savedClock = loadClockSetting();
+		if (savedClock) config.dateTimeOverlay = savedClock === "on" ? true : false;
+	}
 	startDateTimeOverlay(config);
 }
 

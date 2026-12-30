@@ -6,7 +6,7 @@
  */
 
 import { getAvailableModes, getAvailableEffects } from "./config.js";
-import { loadFavoriteVersions, toggleFavoriteVersion } from "./mode-favorites.js";
+import { loadClockSetting, loadFavoriteVersions, saveClockSetting, toggleFavoriteVersion } from "./mode-favorites.js";
 import { formatModeName } from "./utils.js";
 
 export default class ModeDisplay {
@@ -32,6 +32,7 @@ export default class ModeDisplay {
 		this.modeManager = null;
 		this.callbacks = {
 			toggleScreensaver: [],
+			toggleDateTimeOverlay: [],
 			changeSwitchInterval: [],
 			versionChange: [],
 			effectChange: [],
@@ -117,6 +118,13 @@ export default class ModeDisplay {
 						<input type="checkbox" class="screensaver-toggle" style="margin-right: 5px;" />
 						Auto Mode Switching
 					</label>
+					<label style="display: block; margin-bottom: 5px; font-size: 10px;">
+						<input type="checkbox" class="clock-toggle" style="margin-right: 5px;" />
+						Date/Time Drop
+					</label>
+					<div style="margin: -3px 0 6px 20px; font-size: 8px; opacity: 0.6; line-height: 1.3;">
+						On by default on a phone in fullscreen. Turn this on to keep it everywhere.
+					</div>
 					<div class="auto-switch-interval" style="margin-left: 20px; margin-bottom: 5px; font-size: 10px;">
 						<label style="display: block;">
 							Interval:
@@ -239,6 +247,16 @@ export default class ModeDisplay {
 		}
 	}
 
+	/**
+	 * Keep the date/time drop toggle honest: ticked exactly when the clock is on screen.
+	 * @param {boolean} visible
+	 */
+	syncClockToggle(visible) {
+		const toggle = this.element?.querySelector(".clock-toggle");
+		if (!toggle) return;
+		if (toggle.checked !== visible) toggle.checked = visible;
+	}
+
 	updateFavoriteButton() {
 		const btn = this.element?.querySelector(".version-favorite-btn");
 		const versionSelect = this.element?.querySelector(".version-select");
@@ -350,6 +368,21 @@ export default class ModeDisplay {
 		});
 
 		// Screensaver toggle
+		const clockToggle = this.element.querySelector(".clock-toggle");
+		if (clockToggle) {
+			// The box reflects whether the clock is showing *right now*, not what the setting happens
+			// to be. With the default "auto" that means ticked on a phone in fullscreen and unticked on
+			// a desktop, so it never claims the clock is on when it is not. main.js keeps it in sync via
+			// syncClockToggle() whenever the overlay attaches or detaches.
+			clockToggle.checked = false;
+			clockToggle.addEventListener("change", (e) => {
+				const value = e.target.checked ? "on" : "off";
+				saveClockSetting(value);
+				this.emit("toggleDateTimeOverlay", value);
+			});
+			this.clockSetting = loadClockSetting() ?? "auto";
+		}
+
 		const screensaverToggle = this.element.querySelector(".screensaver-toggle");
 		screensaverToggle.addEventListener("change", (e) => {
 			this.emit("toggleScreensaver", e.target.checked);

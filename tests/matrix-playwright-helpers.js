@@ -116,3 +116,41 @@ export async function assertGalleryBootsClean(page, query) {
 	await settleAfterPaint(page);
 	watchers.assertNoIssues(query);
 }
+
+/**
+ * Init script that makes a page report itself as fullscreen, or leaves it windowed.
+ *
+ * Playwright cannot put a headless page into real fullscreen, and the date/time overlay's
+ * visibility rule turns on exactly that, so the two things the overlay reads are stubbed instead:
+ * the `display-mode` media query and `document.fullscreenElement`. Everything else, including
+ * `pointer: coarse` and `navigator.maxTouchPoints`, is deliberately left real.
+ *
+ * @param {"fullscreen"|"none"} mode
+ * @returns {string} a script for `page.addInitScript`
+ */
+export function fakeFullscreenInitScript(mode) {
+	const fullscreen = mode === "fullscreen";
+	return `(() => {
+	const wantsFullscreen = ${JSON.stringify(fullscreen)};
+	const realMatchMedia = window.matchMedia.bind(window);
+	const stub = (matches) => ({
+		matches,
+		media: "",
+		onchange: null,
+		dispatchEvent: () => false,
+		addEventListener() {},
+		removeEventListener() {},
+		addListener() {},
+		removeListener() {},
+	});
+	window.matchMedia = (query) => {
+		const displayMode = /display-mode:\\s*(fullscreen|standalone)/.exec(query);
+		if (displayMode) return stub(wantsFullscreen && displayMode[1] === "fullscreen");
+		return realMatchMedia(query);
+	};
+	Object.defineProperty(document, "fullscreenElement", {
+		configurable: true,
+		get: () => (wantsFullscreen ? document.documentElement : null),
+	});
+})()`;
+}

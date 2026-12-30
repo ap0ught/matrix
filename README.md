@@ -186,7 +186,21 @@ Now you know link fu. Here's a list of customization options:
 - `url` - if you set the effect to "image", this is how you specify which image to load. It doesn't work with any URL; I suggest grabbing them from Wikipedia: [https://ap0ught.github.io/matrix/?effect=image&url=https://upload.wikimedia.org/wikipedia/commons/f/f5/EagleRock.jpg](https://ap0ught.github.io/matrix/?effect=image&url=https://upload.wikimedia.org/wikipedia/commons/f/f5/EagleRock.jpg)
 - `loops` - (WIP) if set to "true", this causes the effect to loop, so that it can be converted into a looping video.
 - `fps` — the framerate of the effect. Can be any number between 0 and 60. Default is 60.
-- `dateTimeOverlay` — the digital clock from the films: the current date and time appears on two lines at the top of the screen at the start of every minute, holds for ten seconds, then peels away character by character and falls at the same rate as the rain, re-rolling glyphs on the same cadence, until it is indistinguishable from the background. Can be "auto", "true", or "false". Default is "auto", which shows it on a phone-sized installed or fullscreen PWA — so it turns itself on in the installed app, and stays out of the way in a desktop browser tab.
+- `dateTimeOverlay` — the digital clock from the films: the current date and time appears on two lines at the top of the screen at the start of every minute, holds for ten seconds, then peels away character by character and falls at the same rate as the rain, re-rolling glyphs on the same cadence, shrinking onto the rain's own glyph grid and fading onto the mode's palette as it goes, until it is indistinguishable from the background. The characters let go in a shuffled order, re-seeded every minute, so the clock comes apart rather than sliding off in reading order.
+  
+  Every visual quantity is derived from the same config the rain reads — fall speed from the raindrop maths, colour sampled from the mode's own palette ramp, size and column from the glyph grid — so it follows the mode instead of being a fixed green pasted over the top.
+  
+  While it falls, each character is redrawn from the rain's own MSDF atlas (`js/msdfGlyphs.js`), using the
+  same distance-field reconstruction as `shaders/glsl/rainPass.frag.glsl`, so the glyphs are literally the ones
+  raining behind them. The running mode's atlas is used first and Megacity's second, because Megacity is the only
+  mode with digit glyphs. What no atlas has — every Latin letter, and `6`, which is absent from every mode in this
+  project — becomes a glitch rather than a substitute: drawing a `9` where the time says 6 would be a lie about the
+  time, while reading as corruption is what is happening anyway. The ten-second hold stays in a real font, because a
+  clock you cannot read is not a clock.
+  
+  Values: `"auto"` (default), `"true"`, `"false"`. **`auto` shows it on the phone layout (shortest viewport side ≤ 600px, either orientation) and only in fullscreen**, re-evaluated live as you rotate or leave fullscreen. A phone in a browser tab has chrome to look at, and a narrow desktop window is not a phone, so neither gets it.
+  
+  There is a **Date/Time Drop** toggle in the Matrix Mode panel that overrides `auto` and remembers your choice (localStorage). The checkbox tracks what is actually on screen, so it reads ticked on a phone in fullscreen and unticked on a desktop — tick it there to keep the clock everywhere. An explicit `?dateTimeOverlay=` in the URL beats the stored preference.
 - `suppressWarnings` - if set to "true", this suppresses any warnings that would otherwise appear— when viewing the project on a device with no GPU, for example.
 
 ## Troubleshooting

@@ -983,7 +983,12 @@ export default (urlParams) => {
 		}
 	}
 
-	const version = validParams.version in versions ? versions[validParams.version] : versions.updated;
+	// Which mode was merged, and the atlas table, are carried on the returned config. Consumers that
+	// need to know "which font is this" — the date/time overlay picking glyphs out of the matching MSDF
+	// atlas, for one — cannot infer it from the merged values, because a mode's glyph URL and grid look
+	// exactly like the defaults'.
+	const versionName = validParams.version in versions ? validParams.version : "updated";
+	const version = versions[versionName];
 	const fontName = [validParams.font, version.font, defaults.font].find((name) => name in fonts);
 	const font = fonts[fontName];
 
@@ -997,6 +1002,8 @@ export default (urlParams) => {
 		...version,
 		...font,
 		...validParams,
+		versionName,
+		versions,
 		baseTextureURL,
 		glintTextureURL,
 		hasBaseTexture,
