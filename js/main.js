@@ -304,7 +304,7 @@ document.body.onload = async () => {
 			? import("./three-rain/main.js")
 			: rendererName === "p5"
 				? import("./p5-rain/main.js")
-				: import(`./${(await supportsWebGPU()) && rendererName === "webgpu" ? "webgpu" : "webgl"}/main.js`);
+				: import(`./${(await supportsWebGPU()) && rendererName === "webgpu" ? "webgpu" : "webgl"}/main.js?dbg=5`);
 
 	/*
 	 * The Matrix Choice: Blue Pill vs Red Pill
@@ -693,7 +693,7 @@ async function initializeGalleryMode() {
 					? await import("./three-rain/main.js")
 					: rendererName === "p5"
 						? await import("./p5-rain/main.js")
-						: await import(`./${(await supportsWebGPU()) && rendererName === "webgpu" ? "webgpu" : "webgl"}/main.js`);
+						: await import(`./${(await supportsWebGPU()) && rendererName === "webgpu" ? "webgpu" : "webgl"}/main.js?dbg=5`);
 			currentMatrixRenderer = solution;
 			await startMatrix(currentMatrixRenderer, canvas, newConfig);
 		} else {

@@ -1,5 +1,5 @@
 import colorToRGB from "../colorToRGB.js";
-import { fullscreenQuadReglBase, loadText, make1DTexture, makePassFBO, makePass, requireShaderString } from "./utils.js";
+import { fullscreenQuadReglBase, loadText, make1DTexture, makePassFBO, makePass, requireShaderString } from "./utils.js?v=5";
 
 // Maps the brightness of the rendered rain and bloom to colors
 // in a 1D gradient palette texture generated from the passed-in color sequence
@@ -87,7 +87,24 @@ export default ({ regl, config }, inputs) => {
 			primary: output,
 		},
 		programsReady,
-		(w, h) => output.resize(w, h),
+		(w, h) => {
+			output.resize(w, h);
+			// #region agent log
+			fetch("http://127.0.0.1:7344/ingest/fdc180bd-7188-47c2-b179-901506ca6dfc", {
+				method: "POST",
+				headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "943160" },
+				body: JSON.stringify({
+					sessionId: "943160",
+					runId: "pre-fix",
+					hypothesisId: "H3",
+					location: "palettePass.js:setSize",
+					message: "palette FBO resize",
+					data: { w, h, fboW: output.width, fboH: output.height },
+					timestamp: Date.now(),
+				}),
+			}).catch(() => {});
+			// #endregion
+		},
 		(shouldRender) => {
 			if (shouldRender) {
 				render({});

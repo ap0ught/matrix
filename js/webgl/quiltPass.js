@@ -1,4 +1,4 @@
-import { fullscreenQuadReglBase, loadText, makePassFBO, makePass, requireShaderString } from "./utils.js";
+import { fullscreenQuadReglBase, loadText, makePassFBO, makePass, requireShaderString } from "./utils.js?v=5";
 
 // Multiplies the rendered rain and bloom by a loaded in image
 

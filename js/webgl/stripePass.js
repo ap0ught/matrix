@@ -1,5 +1,5 @@
 import colorToRGB from "../colorToRGB.js";
-import { fullscreenQuadReglBase, loadText, make1DTexture, makePassFBO, makePass, requireShaderString } from "./utils.js";
+import { fullscreenQuadReglBase, loadText, make1DTexture, makePassFBO, makePass, requireShaderString } from "./utils.js?v=5";
 
 // Multiplies the rendered rain and bloom by a 1D gradient texture
 // generated from the passed-in color sequence

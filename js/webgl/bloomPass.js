@@ -1,4 +1,4 @@
-import { fullscreenQuadReglBase, loadText, makePassFBO, makePass, requireShaderString } from "./utils.js";
+import { fullscreenQuadReglBase, loadText, makePassFBO, makePass, requireShaderString } from "./utils.js?v=5";
 
 // The bloom pass is basically an added high-pass blur.
 // The blur approximation is the sum of a pyramid of downscaled, blurred textures.
@@ -21,9 +21,27 @@ export default ({ regl, config }, inputs) => {
 
 	// If there's no bloom to apply, return a no-op pass with an empty bloom texture
 	if (!enabled) {
+		const bloomStub = makePassFBO(regl);
+		// Uninitialized 1×1 bloom can read as white on some GPUs; force black.
+		regl.clear({ color: [0, 0, 0, 0], framebuffer: bloomStub });
+		// #region agent log
+		fetch("http://127.0.0.1:7344/ingest/fdc180bd-7188-47c2-b179-901506ca6dfc", {
+			method: "POST",
+			headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "943160" },
+			body: JSON.stringify({
+				sessionId: "943160",
+				runId: "pre-fix",
+				hypothesisId: "H4",
+				location: "bloomPass.js:disabled",
+				message: "bloom disabled stub FBO cleared black",
+				data: { bloomSize, bloomStrength, stubW: bloomStub.width, stubH: bloomStub.height },
+				timestamp: Date.now(),
+			}),
+		}).catch(() => {});
+		// #endregion
 		return makePass({
 			primary: inputs.primary,
-			bloom: makePassFBO(regl),
+			bloom: bloomStub,
 		});
 	}
 

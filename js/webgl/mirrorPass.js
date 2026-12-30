@@ -1,4 +1,4 @@
-import { fullscreenQuadReglBase, loadText, makePassFBO, makePass, requireShaderString } from "./utils.js";
+import { fullscreenQuadReglBase, loadText, makePassFBO, makePass, requireShaderString } from "./utils.js?v=5";
 
 export default ({ regl, canvas, config, cameraTex, cameraAspectRatio }, inputs) => {
 	let start;

@@ -8,7 +8,7 @@ import {
 	fullscreenPassVertGLSL,
 	fullscreenPassAttributes,
 	fullscreenPassVertexCount,
-} from "./utils.js";
+} from "./utils.js?v=5";
 
 const extractEntries = (src, keys) => Object.fromEntries(Array.from(Object.entries(src)).filter(([key]) => keys.includes(key)));
 

@@ -29,7 +29,12 @@
 				text-align: center;
 			}
 
+			html {
+				background: black;
+			}
+
 			canvas {
+				display: block;
 				width: 100vw;
 				height: 100vh;
 			}
@@ -57,8 +62,13 @@
  -->
 		<script type="module" src="js/main.js"></script>
 		<script>
-			// Register service worker for offline functionality (PWA)
-			if ("serviceWorker" in navigator) {
+			// Register service worker for offline functionality (PWA).
+			// Skip on localhost so local debugging isn't stuck on a stale SW cache.
+			const isLocal =
+				location.hostname === "localhost" ||
+				location.hostname === "127.0.0.1" ||
+				location.hostname === "[::1]";
+			if ("serviceWorker" in navigator && !isLocal) {
 				navigator.serviceWorker
 					.register("service-worker.js", { updateViaCache: "none" })
 					.then((registration) => {
@@ -67,6 +77,11 @@
 					.catch((error) => {
 						console.error("[Matrix] Service Worker registration failed:", error);
 					});
+			} else if (isLocal && "serviceWorker" in navigator) {
+				navigator.serviceWorker.getRegistrations().then((regs) => {
+					regs.forEach((r) => r.unregister());
+				});
+				console.log("[Matrix] Service Worker skipped on localhost");
 			}
 		</script>
 	</body>

@@ -1,14 +1,14 @@
-import { makeFullScreenQuad, makePipeline } from "./utils.js";
+import { makeFullScreenQuad, makePipeline } from "./utils.js?v=5";
 
-import makeRain from "./rainPass.js";
-import makeBloomPass from "./bloomPass.js";
-import makePalettePass from "./palettePass.js";
-import makeStripePass from "./stripePass.js";
-import makeImagePass from "./imagePass.js";
-import makeQuiltPass from "./quiltPass.js";
-import makeMirrorPass from "./mirrorPass.js";
+import makeRain from "./rainPass.js?v=5";
+import makeBloomPass from "./bloomPass.js?v=5";
+import makePalettePass from "./palettePass.js?v=5";
+import makeStripePass from "./stripePass.js?v=5";
+import makeImagePass from "./imagePass.js?v=5";
+import makeQuiltPass from "./quiltPass.js?v=5";
+import makeMirrorPass from "./mirrorPass.js?v=5";
 import { setupCamera, cameraCanvas, cameraAspectRatio } from "../camera.js";
-import getLKG from "./lkgHelper.js";
+import getLKG from "./lkgHelper.js?v=5";
 import { setupFullscreenToggle } from "../fullscreen.js";
 import { createEffectsMapping, getEffectPass } from "../effects.js";
 
@@ -135,6 +135,39 @@ export default async (canvas, config) => {
 	const targetFrameTimeMilliseconds = 1000 / config.fps;
 	let last = NaN;
 
+	// #region agent log
+	let __dbgFrames = 0;
+	const __dbgLog = (hypothesisId, location, message, data) => {
+		fetch("http://127.0.0.1:7344/ingest/fdc180bd-7188-47c2-b179-901506ca6dfc", {
+			method: "POST",
+			headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "943160" },
+			body: JSON.stringify({
+				sessionId: "943160",
+				runId: "pre-fix",
+				hypothesisId,
+				location,
+				message,
+				data,
+				timestamp: Date.now(),
+			}),
+		}).catch(() => {});
+	};
+	__dbgLog("H0", "webgl/main.js:init", "pipeline start", {
+		effect: config.effect,
+		bloomSize: config.bloomSize,
+		bloomStrength: config.bloomStrength,
+		resolution: config.resolution,
+		cursorColor: config.cursorColor,
+		backgroundColor: config.backgroundColor,
+		canvas: { w: canvas.width, h: canvas.height, cw: canvas.clientWidth, ch: canvas.clientHeight },
+		dpr: window.devicePixelRatio,
+		htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+		bodyBg: getComputedStyle(document.body).backgroundColor,
+		triangleVerts: [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1],
+		runIdTag: "post-fix-v5",
+	});
+	// #endregion
+
 	const tick = regl.frame(({ viewportWidth, viewportHeight }) => {
 		if (config.once) {
 			tick.cancel();
@@ -163,10 +196,52 @@ export default async (canvas, config) => {
 			for (const step of pipeline) {
 				step.setSize(viewportWidth, viewportHeight);
 			}
+			// #region agent log
+			__dbgLog("H3", "webgl/main.js:resize", "pipeline resize", {
+				viewportWidth,
+				viewportHeight,
+				canvas: { w: canvas.width, h: canvas.height, cw: canvas.clientWidth, ch: canvas.clientHeight },
+			});
+			// #endregion
 		}
 		for (const step of pipeline) {
 			step.execute(shouldRender);
 		}
+		// Ensure the default framebuffer is fully opaque black before blit (avoids
+		// uncleared white canvas pixels if any pass misses coverage).
+		regl.clear({ color: [0, 0, 0, 1], depth: 1, framebuffer: null });
 		blitToCanvas();
+
+		// #region agent log
+		// Sample after blit while drawing buffer is still valid (preserveDrawingBuffer=false).
+		if (__dbgFrames < 8 && shouldRender) {
+			__dbgFrames++;
+			const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+			const sample = (x, y) => {
+				const buf = new Uint8Array(4);
+				gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+				return [...buf];
+			};
+			// WebGL origin is bottom-left
+			const ur = sample(Math.max(0, canvas.width - 5), Math.max(0, canvas.height - 5));
+			const urInner = sample(Math.floor(canvas.width * 0.85), Math.floor(canvas.height * 0.85));
+			const center = sample(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2));
+			const ll = sample(5, 5);
+			const topMid = sample(Math.floor(canvas.width / 2), Math.max(0, canvas.height - 5));
+			const midRight = sample(Math.max(0, canvas.width - 5), Math.floor(canvas.height / 2));
+			__dbgLog("H1", "webgl/main.js:readPixels", "post-blit corner samples", {
+				frame: __dbgFrames,
+				runId: "post-fix",
+				viewportWidth,
+				viewportHeight,
+				canvas: { w: canvas.width, h: canvas.height },
+				triangleVerts: [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1],
+				samples: { ur, urInner, center, ll, topMid, midRight },
+				urIsTransparent: ur[3] === 0,
+				urIsWhite: ur[0] > 240 && ur[1] > 240 && ur[2] > 240 && ur[3] > 240,
+				urIsBlack: ur[0] < 15 && ur[1] < 15 && ur[2] < 15 && ur[3] > 200,
+			});
+		}
+		// #endregion
 	});
 };

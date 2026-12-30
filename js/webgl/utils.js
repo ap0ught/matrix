@@ -195,7 +195,7 @@ const loadText = (url) => {
 	};
 };
 
-// Shared fullscreen triangle (must match attribute name `aPosition` + buffer layout).
+// Shared fullscreen geometry (must match attribute name `aPosition` + buffer layout).
 const fullscreenPassVertGLSL = `
 		precision mediump float;
 		attribute vec2 aPosition;
@@ -206,11 +206,15 @@ const fullscreenPassVertGLSL = `
 		}
 	`;
 
+// Two triangles covering NDC exactly (no oversized-clip verts). UVs land on {0,1}² at corners.
 const fullscreenPassAttributes = {
-	aPosition: [-4, -4, 4, -4, 0, 4],
+	aPosition: [
+		-1, -1, 1, -1, -1, 1, // triangle 1: BL, BR, TL
+		-1, 1, 1, -1, 1, 1, // triangle 2: TL, BR, TR
+	],
 };
 
-const fullscreenPassVertexCount = 3;
+const fullscreenPassVertexCount = 6;
 
 /** Spread into `regl({ ... })` for full-screen fragment passes that use a static `frag` string. */
 const fullscreenQuadReglBase = {
