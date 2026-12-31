@@ -11,7 +11,17 @@ import { assertMatrixBootsClean, attachMatrixRenderingWatchers, settleAfterPaint
 const baseQuery = "suppressWarnings=true&skipIntro=true&version=classic";
 
 /** Effects from getAvailableEffects() except gallery and image (image needs a reachable bg; tested separately). */
-const EFFECTS = ["none", "plain", "palette", "customStripes", "stripes", "rainbow", "spectrum", "mirror"];
+const EFFECTS = [
+	"none",
+	"plain",
+	"palette",
+	"customStripes",
+	"stripes",
+	"rainbow",
+	"spectrum",
+	"mirror",
+	"doomFire",
+];
 
 const VERSION_SAMPLES = ["classic", "mathcode", "mathcode-3d", "resurrections"];
 
@@ -52,6 +62,14 @@ test.describe("Matrix WebGPU smoke", () => {
 		test.skip(!hasGpu, "WebGPU not available in this browser");
 		await assertMatrixBootsClean(page, `${baseQuery}&renderer=webgpu&effect=mirror`);
 	});
+
+	for (const palette of ["classic", "matrix", "blue", "violet", "blend"]) {
+		test(`effect=doomFire palette=${palette} when WebGPU available`, async ({ page }) => {
+			const hasGpu = await page.evaluate(browserSupportsWebGPU);
+			test.skip(!hasGpu, "WebGPU not available in this browser");
+			await assertMatrixBootsClean(page, `${baseQuery}&renderer=webgpu&effect=doomFire&firePalette=${palette}`);
+		});
+	}
 });
 
 test.describe("Gallery mode", () => {

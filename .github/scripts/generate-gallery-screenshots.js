@@ -12,83 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Import gallery configuration
-const galleryItems = [
-	{
-		title: "Classic Matrix",
-		filename: "classic-matrix.png",
-		config: { version: "classic", effect: "palette" },
-	},
-	{
-		title: "Matrix Resurrections",
-		filename: "resurrections.png",
-		config: { version: "resurrections", effect: "palette" },
-	},
-	{
-		title: "3D Volumetric Mode",
-		filename: "3d-volumetric.png",
-		config: { version: "3d", effect: "palette" },
-	},
-	{
-		title: "Operator Console",
-		filename: "operator.png",
-		config: { version: "operator", effect: "palette" },
-	},
-	{
-		title: "Nightmare Matrix",
-		filename: "nightmare.png",
-		config: { version: "nightmare", effect: "palette" },
-	},
-	{
-		title: "Paradise Matrix",
-		filename: "paradise.png",
-		config: { version: "paradise", effect: "palette" },
-	},
-	{
-		title: "Rainbow Spectrum",
-		filename: "rainbow.png",
-		config: { version: "classic", effect: "rainbow" },
-	},
-	{
-		title: "Light Spectrum",
-		filename: "spectrum.png",
-		config: { version: "classic", effect: "spectrum" },
-	},
-	{
-		title: "Custom Stripes (RGB)",
-		filename: "stripes-rgb.png",
-		config: { version: "classic", effect: "stripes", stripeColors: "1,0,0,1,1,0,0,1,0" },
-	},
-	{
-		title: "Trinity Mode",
-		filename: "trinity.png",
-		config: { version: "trinity", effect: "palette" },
-	},
-	{
-		title: "Morpheus Mode",
-		filename: "morpheus.png",
-		config: { version: "morpheus", effect: "palette" },
-	},
-	{
-		title: "Megacity",
-		filename: "megacity.png",
-		config: { version: "megacity", effect: "palette" },
-	},
-	{
-		title: "Palimpsest",
-		filename: "palimpsest.png",
-		config: { version: "palimpsest", effect: "palette" },
-	},
-	{
-		title: "Twilight",
-		filename: "twilight.png",
-		config: { version: "twilight", effect: "palette" },
-	},
-	{
-		title: "Debug View",
-		filename: "debug.png",
-		config: { version: "classic", effect: "none" },
-	},
-];
+// Gallery items come from js/gallery.js so the playlist and screenshots cannot drift.
 
 /**
  * Build URL with configuration parameters
@@ -99,7 +23,8 @@ function buildURL(config) {
 		params.set(key, value);
 	});
 	params.set("suppressWarnings", "true");
-	return `http://localhost:8000/?${params.toString()}`;
+	const base = process.env.BASE_URL || "http://localhost:8000";
+	return `${base}/?${params.toString()}`;
 }
 
 /**
@@ -107,6 +32,7 @@ function buildURL(config) {
  */
 async function main() {
 	console.log("Starting gallery screenshot generation...");
+	const { galleryItems } = await import("../../js/gallery.js");
 	
 	// Create gallery directory
 	const galleryDir = path.join(process.cwd(), 'gallery');

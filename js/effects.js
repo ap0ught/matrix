@@ -30,6 +30,7 @@ function createEffectsMapping(renderer, passModules) {
 		trans: passModules.makeStripePass,
 		image: passModules.makeImagePass,
 		mirror: passModules.makeMirrorPass,
+		doomFire: passModules.makeDoomFirePass,
 		gallery: null, // Gallery mode is handled in main.js before rendering
 	};
 

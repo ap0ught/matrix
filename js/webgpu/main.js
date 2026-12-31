@@ -7,6 +7,8 @@ import makePalettePass from "./palettePass.js";
 import makeStripePass from "./stripePass.js";
 import makeImagePass from "./imagePass.js";
 import makeMirrorPass from "./mirrorPass.js";
+import makeDoomFirePass from "./doomFirePass.js";
+import { isFireEffect } from "../doom-fire.js";
 import makeEndPass from "./endPass.js";
 import { setupCamera, cameraCanvas, cameraAspectRatio, cameraSize } from "../camera.js";
 import { setupFullscreenToggle } from "../fullscreen.js";
@@ -92,10 +94,11 @@ const startWebGPUMatrix = async (canvas, config) => {
 		makeStripePass,
 		makeImagePass,
 		makeMirrorPass,
+		makeDoomFirePass,
 	};
 	const effects = createEffectsMapping("webgpu", passModules);
 	const effectPass = getEffectPass(config.effect, effects, "palette");
-	const pipeline = await makePipeline(context, [makeRain, makeBloomPass, effectPass, makeEndPass]);
+	const pipeline = await makePipeline(context, isFireEffect(config.effect) ? [makeDoomFirePass, makeEndPass] : [makeRain, makeBloomPass, effectPass, makeEndPass]);
 
 	const targetFrameTimeMilliseconds = 1000 / config.fps;
 	let frames = 0;

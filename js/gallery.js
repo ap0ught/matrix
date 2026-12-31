@@ -188,6 +188,58 @@ export const galleryItems = [
 			effect: "none",
 		},
 	},
+	{
+		title: "DOOM Fire — Matrix Green",
+		description: "Seeded procedural flames in the signature green ramp",
+		filename: "doom-fire-matrix.png",
+		config: {
+			version: "classic",
+			effect: "doomFire",
+			firePalette: "matrix",
+		},
+	},
+	{
+		title: "DOOM Fire — Classic Orange",
+		description: "The classic orange flame ramp",
+		filename: "doom-fire-classic.png",
+		config: {
+			version: "classic",
+			effect: "doomFire",
+			firePalette: "classic",
+		},
+	},
+	{
+		title: "DOOM Fire — Blue",
+		description: "Cool blue flames",
+		filename: "doom-fire-blue.png",
+		config: {
+			version: "classic",
+			effect: "doomFire",
+			firePalette: "blue",
+		},
+	},
+	{
+		title: "DOOM Fire — Violet",
+		description: "Violet flames with a bright pink tip",
+		filename: "doom-fire-violet.png",
+		config: {
+			version: "classic",
+			effect: "doomFire",
+			firePalette: "violet",
+		},
+	},
+	{
+		title: "DOOM Fire — Blend",
+		description: "A new random flame color rises from the bottom and merges into the old one",
+		filename: "doom-fire-blend.png",
+		config: {
+			version: "classic",
+			effect: "doomFire",
+			firePalette: "blend",
+			fireSeed: "7",
+			fireBlendDuration: "10000",
+		},
+	},
 ];
 
 /**

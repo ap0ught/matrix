@@ -36,6 +36,7 @@ _Variants_
 - [Custom stripes (`effect=stripes&stripeColors=R,G,B,R,G,B,R,G,B, etc`)](https://ap0ught.github.io/matrix/?effect=stripes&stripeColors=1,0,0,1,1,0,0,1,0)
 - [Custom palette (`palette=R,G,B,%,R,G,B,%,R,G,B,%, etc`)](https://ap0ught.github.io/matrix/?palette=0.1,0,0.2,0,0.2,0.5,0,0.5,1,0.7,0,1)
 - [Custom image (`url=www.website.com/picture.jpg`)](https://ap0ught.github.io/matrix/?effect=image&url=https://upload.wikimedia.org/wikipedia/commons/f/f5/EagleRock.jpg)
+- [DOOM-style fire](https://ap0ught.github.io/matrix/?effect=doomFire) — seeded procedural flames with a selectable `firePalette`: `classic`, `matrix` (default), `blue`, `violet`, or `blend` (a new random color rises from the bottom and merges into the old one at the top); see [FIRE.md](FIRE.md)
 - [Debug view (`effect=none`)](https://ap0ught.github.io/matrix/?effect=none) (_epilepsy warning_: this once had lots of flickering)
 - [Holographic version](https://ap0ught.github.io/matrix?version=holoplay) (requires a Looking Glass display and HoloPlay Service; see it in action [here](https://www.youtube.com/watch?v=gwA9hfq1Ing); integration notes: [HOLOPLAY.md](HOLOPLAY.md))
 
@@ -121,6 +122,9 @@ The number of implementations out there of this effect is a testament to the siz
 
 Some of the [earliest](https://github.com/ppetr/xlockmore/blob/master/modes/matrix.c), [roughest](https://github.com/Zygo/xscreensaver/blob/d1f484cfa47f4a0862140421480bb536ad66ede9/hacks/xmatrix.c) versions were made after the film hit theaters in March, but before it was released on home media in October— people were recreating the effect purely from memory. Others probably used the official screensaver as a reference, which was made by the time-strappped developers of [the (excellent, defunct) official site](https://web.archive.org/web/*/http://whatisthematrix.com) from the images and multimedia tools they had available.
 
+
+
+
 ## 🎨 Gallery
 
 _Explore the full range of Matrix shader variations:_
@@ -128,8 +132,8 @@ _Explore the full range of Matrix shader variations:_
 **[View Live Gallery Slideshow](https://ap0ught.github.io/matrix/?effect=gallery)**
 
 | ![Classic Matrix](gallery/classic-matrix.png) | ![Matrix Resurrections](gallery/resurrections.png) | ![3D Volumetric Mode](gallery/3d-volumetric.png) |
-| :-------------------------------------------: | :------------------------------------------------: | :----------------------------------------------: |
-|              **Classic Matrix**               |              **Matrix Resurrections**              |              **3D Volumetric Mode**              |
+| :---: | :---: | :---: |
+| **Classic Matrix** | **Matrix Resurrections** | **3D Volumetric Mode** |
 
 | ![Operator Console](gallery/operator.png) | ![Nightmare Matrix](gallery/nightmare.png) | ![Paradise Matrix](gallery/paradise.png) |
 | **Operator Console** | **Nightmare Matrix** | **Paradise Matrix** |
@@ -142,6 +146,12 @@ _Explore the full range of Matrix shader variations:_
 
 | ![Palimpsest](gallery/palimpsest.png) | ![Twilight](gallery/twilight.png) | ![Debug View](gallery/debug.png) |
 | **Palimpsest** | **Twilight** | **Debug View** |
+
+| ![DOOM Fire — Matrix Green](gallery/doom-fire-matrix.png) | ![DOOM Fire — Classic Orange](gallery/doom-fire-classic.png) | ![DOOM Fire — Blue](gallery/doom-fire-blue.png) |
+| **DOOM Fire — Matrix Green** | **DOOM Fire — Classic Orange** | **DOOM Fire — Blue** |
+
+| ![DOOM Fire — Violet](gallery/doom-fire-violet.png) | ![DOOM Fire — Blend](gallery/doom-fire-blend.png) |
+| **DOOM Fire — Violet** | **DOOM Fire — Blend** |
 
 ## Customization
 
@@ -177,8 +187,15 @@ Now you know link fu. Here's a list of customization options:
 - `animationSpeed` - the overall speed of the animation. Can be any number.
 - `fallSpeed` - the speed of the rain's descent. Can be any number.
 - `cycleSpeed` - the speed that the glyphs change their symbol. Can be any number.
-- `effect` - alternatives to the default post-processing effect. Can be "plain", "rainbow", "spectrum", "stripes", "none", "image", "mirror", or "gallery".
+- `effect` - alternatives to the default post-processing effect. Can be "plain", "rainbow", "spectrum", "stripes", "none", "image", "mirror", "gallery", or `doomFire` for procedural flames.
   - ("none" displays the 'debug view', a behind-the-scenes look at the anatomy of the effect.)
+  - Fire uses the native WebGL or WebGPU renderer and replaces the rain/bloom passes with a bounded, seeded cellular simulation. The default rain effect is unchanged. Requests for the experimental `three`/`p5` renderers are redirected to WebGL because they have no fire pass.
+- `firePalette` - fire color variant: `classic` (orange), `matrix` (green, default), `blue`, `violet`, or `blend`.
+- `fireSeed` - PRNG seed for reproducible flames and blend transitions (0–4294967295, default 12345).
+- `fireBlendDuration` - with `firePalette=blend`, the fixed cross-fade time in milliseconds (250–60000); otherwise a random 4–12 s is chosen for each transition.
+- `fireCooling` - heat lost per simulation step (0–8, default 0.85).
+- `fireWind` - horizontal drift bias (-2–2, default 0).
+- `fireIntensity` - bottom-row fuel multiplier (0–1, default 1).
   - ("gallery" launches an auto-playing slideshow of all Matrix shader variations.)
 - `camera` - some effects, ie. the mirror effect, optionally support webcam input. Can be "true" or "false". Default is false.
 - `stripeColors` - if you set the effect to "stripes", you can specify the colors of vertical stripes as alternating _R,G,B_ numeric values, like so: [https://ap0ught.github.io/matrix/?effect=stripes&stripeColors=1,0,0,1,1,0,0,1,0](https://ap0ught.github.io/matrix/?effect=stripes&stripeColors=1,0,0,1,1,0,0,1,0)

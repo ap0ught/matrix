@@ -12,6 +12,9 @@
  * - Custom variants: Artistic interpretations and thematic variations
  */
 
+// The fire effects live with their simulation so URL parsing and rendering agree on names.
+import { DEFAULT_FIRE_PALETTE, isFireEffect, isFirePalette } from "./doom-fire.js";
+
 /*
  * Random Version Selection Utility
  *
@@ -83,7 +86,7 @@ export function getAvailableModes() {
  * Returns a list of all available effect names
  */
 export function getAvailableEffects() {
-	return ["none", "plain", "palette", "customStripes", "stripes", "rainbow", "spectrum", "image", "mirror", "gallery"];
+	return ["none", "plain", "palette", "customStripes", "stripes", "rainbow", "spectrum", "image", "mirror", "doomFire", "gallery"];
 }
 
 /*
@@ -317,6 +320,15 @@ const defaults = {
 	/* === Animation and Timing === */
 	animationSpeed: 1, // Global multiplier for all animation speeds
 	fps: 60, // Target frame rate for smooth motion
+
+	/* === Procedural fire (effect=doomFire* on the native WebGL/WebGPU renderers) === */
+	firePalette: DEFAULT_FIRE_PALETTE, // classic | matrix | blue | violet | blend
+	fireBlendDuration: null, // fixed cross-fade milliseconds for blend; null picks a random 4–12 s
+	fireSeed: 12345, // PRNG seed; identical seeds reproduce identical frames
+	fireCooling: 0.85, // Heat removed per simulation step (0..8)
+	fireWind: 0, // Horizontal drift bias (-2..2)
+	fireIntensity: 1, // Bottom-row fuel multiplier (0..1)
+
 	cycleSpeed: 0.03, // Rate at which glyphs change their symbols
 	cycleFrameSkip: 1, // Minimum frames between glyph symbol changes
 	baseBrightness: -0.5, // The brightness of the glyphs, before any effects are applied
@@ -907,6 +919,15 @@ const paramMapping = {
 	},
 	loops: { key: "loops", parser: isTrue },
 	fps: { key: "fps", parser: (s) => nullNaN(range(parseFloat(s), 0, 60)) },
+
+	// Fire simulation parameters are validated here so invalid URLs cannot reach the GPU passes.
+	firePalette: { key: "firePalette", parser: (s) => (isFirePalette(s) ? s : null) },
+	fireBlendDuration: { key: "fireBlendDuration", parser: (s) => nullNaN(Math.floor(range(parseFloat(s), 250, 60000))) },
+	fireSeed: { key: "fireSeed", parser: (s) => nullNaN(Math.floor(range(parseFloat(s), 0, 4294967295))) },
+	fireCooling: { key: "fireCooling", parser: (s) => nullNaN(range(parseFloat(s), 0, 8)) },
+	fireWind: { key: "fireWind", parser: (s) => nullNaN(range(parseFloat(s), -2, 2)) },
+	fireIntensity: { key: "fireIntensity", parser: (s) => nullNaN(range(parseFloat(s), 0, 1)) },
+
 	skipIntro: { key: "skipIntro", parser: isTrue },
 	renderer: { key: "renderer", parser: parseRenderer },
 	suppressWarnings: { key: "suppressWarnings", parser: isTrue },
@@ -1003,6 +1024,20 @@ export default (urlParams) => {
 		hasGlintTexture,
 	};
 
+	/*
+	 * Fire uses the native GPU renderers rather than the experimental rain-only
+	 * p5/three paths. The substitution is explicit and reported here instead of
+	 * silently claiming support for a renderer that has no fire pass.
+	 */
+	if (isFireEffect(config.effect) && ["three", "p5"].includes(config.renderer)) {
+		config.renderer = "webgl";
+	}
+
+	// A palette supplied by a preset or an out-of-range URL must not reach makePalette().
+	if (!isFirePalette(config.firePalette)) {
+		config.firePalette = DEFAULT_FIRE_PALETTE;
+	}
+
 	if (config.bloomSize <= 0) {
 		config.bloomStrength = 0;
 	}
@@ -1039,6 +1074,12 @@ export function serializeConfig(config) {
 		"bloomStrength",
 		"volumetric",
 		"fps",
+		"firePalette",
+		"fireBlendDuration",
+		"fireSeed",
+		"fireCooling",
+		"fireWind",
+		"fireIntensity",
 		"renderer",
 		"suppressWarnings",
 		"cursorIntensity",

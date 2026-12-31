@@ -98,3 +98,33 @@ _Click on any image to view it in full size._
 
 [View full size](debug.png)
 
+### DOOM Fire — Matrix Green
+
+![DOOM Fire — Matrix Green](doom-fire-matrix.png)
+
+[View full size](doom-fire-matrix.png)
+
+### DOOM Fire — Classic Orange
+
+![DOOM Fire — Classic Orange](doom-fire-classic.png)
+
+[View full size](doom-fire-classic.png)
+
+### DOOM Fire — Blue
+
+![DOOM Fire — Blue](doom-fire-blue.png)
+
+[View full size](doom-fire-blue.png)
+
+### DOOM Fire — Violet
+
+![DOOM Fire — Violet](doom-fire-violet.png)
+
+[View full size](doom-fire-violet.png)
+
+### DOOM Fire — Blend
+
+![DOOM Fire — Blend](doom-fire-blend.png)
+
+[View full size](doom-fire-blend.png)
+

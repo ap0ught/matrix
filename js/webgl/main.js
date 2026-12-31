@@ -7,6 +7,8 @@ import makeStripePass from "./stripePass.js";
 import makeImagePass from "./imagePass.js";
 import makeQuiltPass from "./quiltPass.js";
 import makeMirrorPass from "./mirrorPass.js";
+import makeDoomFirePass from "./doomFirePass.js";
+import { isFireEffect } from "../doom-fire.js";
 import { setupCamera, cameraCanvas, cameraAspectRatio } from "../camera.js";
 import getLKG from "./lkgHelper.js";
 import { setupFullscreenToggle } from "../fullscreen.js";
@@ -138,11 +140,12 @@ const startWebGLMatrix = async (canvas, config) => {
 		makeStripePass,
 		makeImagePass,
 		makeMirrorPass,
+		makeDoomFirePass,
 	};
 	const effects = createEffectsMapping("webgl", passModules);
 	const effectPass = getEffectPass(config.effect, effects, "palette");
 	const context = { regl, canvas, config, lkg, cameraTex, cameraAspectRatio };
-	const pipeline = makePipeline(context, [makeRain, makeBloomPass, effectPass, makeQuiltPass]);
+	const pipeline = makePipeline(context, isFireEffect(config.effect) ? [makeDoomFirePass, makeQuiltPass] : [makeRain, makeBloomPass, effectPass, makeQuiltPass]);
 	const screenUniforms = { tex: pipeline[pipeline.length - 1].outputs.primary };
 	// Blit the final texture to the canvas. A nested `regl({ uniforms })` inside another draw can
 	// inherit the last pass's framebuffer binding, so the screen never gets the composed image.

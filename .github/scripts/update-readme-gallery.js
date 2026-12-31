@@ -10,23 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const galleryItems = [
-	{ title: "Classic Matrix", filename: "classic-matrix.png" },
-	{ title: "Matrix Resurrections", filename: "resurrections.png" },
-	{ title: "3D Volumetric Mode", filename: "3d-volumetric.png" },
-	{ title: "Operator Console", filename: "operator.png" },
-	{ title: "Nightmare Matrix", filename: "nightmare.png" },
-	{ title: "Paradise Matrix", filename: "paradise.png" },
-	{ title: "Rainbow Spectrum", filename: "rainbow.png" },
-	{ title: "Light Spectrum", filename: "spectrum.png" },
-	{ title: "Custom Stripes (RGB)", filename: "stripes-rgb.png" },
-	{ title: "Trinity Mode", filename: "trinity.png" },
-	{ title: "Morpheus Mode", filename: "morpheus.png" },
-	{ title: "Megacity", filename: "megacity.png" },
-	{ title: "Palimpsest", filename: "palimpsest.png" },
-	{ title: "Twilight", filename: "twilight.png" },
-	{ title: "Debug View", filename: "debug.png" },
-];
+let galleryItems = [];
 
 /**
  * Generate gallery markdown section for main README
@@ -42,27 +26,15 @@ function generateGallerySection() {
 		const rowItems = galleryItems.slice(i, i + itemsPerRow);
 
 		// Images row
-		markdown += "| ";
-		rowItems.forEach((item) => {
-			markdown += `![${item.title}](gallery/${item.filename}) | `;
-		});
-		markdown += "\n";
+		markdown += `| ${rowItems.map((item) => `![${item.title}](gallery/${item.filename})`).join(" | ")} |\n`;
 
 		// Separator row (only once)
 		if (i === 0) {
-			markdown += "| ";
-			rowItems.forEach(() => {
-				markdown += ":---: | ";
-			});
-			markdown += "\n";
+			markdown += `| ${rowItems.map(() => ":---:").join(" | ")} |\n`;
 		}
 
 		// Titles row
-		markdown += "| ";
-		rowItems.forEach((item) => {
-			markdown += `**${item.title}** | `;
-		});
-		markdown += "\n\n";
+		markdown += `| ${rowItems.map((item) => `**${item.title}**`).join(" | ")} |\n\n`;
 	}
 
 	return markdown;
@@ -91,8 +63,9 @@ function generateGalleryReadme() {
 /**
  * Main execution
  */
-function main() {
+async function main() {
 	console.log("Updating README files with gallery...");
+	galleryItems = (await import("../../js/gallery.js")).galleryItems;
 
 	// Update main README.md
 	const readmePath = path.join(process.cwd(), "README.md");
@@ -137,4 +110,7 @@ function main() {
 	console.log("✓ gallery/README.md updated with image links");
 }
 
-main();
+main().catch((error) => {
+	console.error("Fatal error:", error);
+	process.exit(1);
+});

@@ -12,6 +12,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { attachMatrixRenderingWatchers } from "./matrix-playwright-helpers.js";
+import { galleryItems } from "../js/gallery.js";
 
 const QUERY = "effect=gallery&suppressWarnings=true&skipIntro=true" + "&fortuneDuration=400&shaderDisplayDuration=5000&screenshotCaptureDuration=500";
 
@@ -23,6 +24,12 @@ const QUERY = "effect=gallery&suppressWarnings=true&skipIntro=true" + "&fortuneD
 const deterministicPlaylist = () => {
 	let counter = 0;
 	Math.random = () => (counter += 1) / 1e9;
+};
+
+/** The opposite shuffle: descending keys put the LAST gallery item first. */
+const reversedPlaylist = () => {
+	let counter = 0;
+	Math.random = () => 1 - (counter += 1) / 1e9;
 };
 
 /** Installs a GL probe that samples the canvas framebuffer after each draw and counts programs. */
@@ -66,15 +73,15 @@ const installFrameProbe = () => {
 	}
 };
 
-async function openGallery(page) {
-	await page.addInitScript(deterministicPlaylist);
+async function openGallery(page, playlistRandom = deterministicPlaylist, query = QUERY) {
+	await page.addInitScript(playlistRandom);
 	await page.addInitScript(() => {
 		window.__matrixPrograms = 0;
 		window.__matrixSignature = null;
 		window.__matrixGrab = true;
 	});
 	await page.addInitScript(installFrameProbe);
-	await page.goto(`/?${QUERY}`, { waitUntil: "networkidle" });
+	await page.goto(`/?${query}`, { waitUntil: "networkidle" });
 	await expect(page.locator("#gallery-info")).toBeVisible({ timeout: 30_000 });
 }
 
@@ -134,5 +141,36 @@ test.describe("Gallery mode", () => {
 
 		expect(later.programs, "GL programs should be rebuilt on every auto-advance").toBeGreaterThan(first.programs);
 		watchers.assertNoIssues("gallery auto-advance");
+	});
+
+	test("the playlist displays every gallery item, including all fire variants", async ({ page }) => {
+		const watchers = attachMatrixRenderingWatchers(page);
+		await openGallery(page);
+		await page.locator("#playlist-toggle").click();
+		await expect(page.locator(".playlist-item")).toHaveCount(galleryItems.length);
+		const titles = await page.locator(".playlist-item .item-title").allTextContents();
+		for (const item of galleryItems) {
+			expect(titles, `missing ${item.title}`).toContain(item.title);
+		}
+		watchers.assertNoIssues("playlist contents");
+	});
+
+	test("a different random shuffle selects a different first item", async ({ page }) => {
+		const watchers = attachMatrixRenderingWatchers(page);
+		// Descending shuffle keys put the final gallery item first instead of the first one.
+		await openGallery(page, reversedPlaylist);
+		await expect(page.locator("#gallery-title")).toHaveText(galleryItems.at(-1).title);
+		watchers.assertNoIssues("random playlist");
+	});
+
+	test("auto-advance walks the whole playlist and starts a new one", async ({ page }) => {
+		const watchers = attachMatrixRenderingWatchers(page);
+		const fastQuery =
+			"effect=gallery&suppressWarnings=true&skipIntro=true&fortuneDuration=300&shaderDisplayDuration=800&screenshotCaptureDuration=300";
+		await openGallery(page, deterministicPlaylist, fastQuery);
+		// The gallery itself, with no clicks, must reach the final entry and wrap around.
+		await expect.poll(async () => (await galleryState(page)).counter, { timeout: 45_000, intervals: [100] }).toMatch(/^20 \/ 20$/);
+		await expect.poll(async () => (await galleryState(page)).counter, { timeout: 45_000, intervals: [100] }).toMatch(/^1 \/ 20$/);
+		watchers.assertNoIssues("playlist cycle");
 	});
 });
